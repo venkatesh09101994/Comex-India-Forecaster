@@ -1,0 +1,87 @@
+{
+  "name": "comex-india-forecaster",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Gold & Silver Indian price forecaster using COMEX movement",
+  "main": "dist/main/index.js",
+  "author": "Comex",
+  "scripts": {
+    "dev": "concurrently -k \"npm:dev:renderer\" \"npm:dev:main\" \"npm:dev:electron\"",
+    "dev:renderer": "vite",
+    "dev:main": "tsc -p tsconfig.main.json --watch --preserveWatchOutput",
+    "dev:electron": "wait-on tcp:5173 dist/main/index.js && cross-env VITE_DEV_SERVER_URL=http://localhost:5173 electron .",
+    "build": "npm run build:renderer && npm run build:main",
+    "build:renderer": "vite build",
+    "build:main": "tsc -p tsconfig.main.json",
+    "start": "electron .",
+    "pack": "npm run build && electron-builder --dir",
+    "dist": "npm run build && cross-env CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --win portable",
+    "dist:all": "npm run py:build && npm run dist",
+    "py:build": "powershell -ExecutionPolicy Bypass -File python/build_sidecar.ps1"
+  },
+  "dependencies": {
+    "dayjs": "^1.11.13",
+    "lightweight-charts": "^4.2.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.0",
+    "cross-env": "^7.0.3",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3",
+    "wait-on": "^8.0.1"
+  },
+  "build": {
+    "appId": "com.opencode.comex.india.forecaster",
+    "productName": "Comex India Forecaster",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "python/dist",
+        "to": "python",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "python/engine.py",
+        "to": "python-src/engine.py"
+      },
+      {
+        "from": "python/requirements.txt",
+        "to": "python-src/requirements.txt"
+      }
+    ],
+    "asar": true,
+    "icon": "resources/icon.ico",
+    "win": {
+      "icon": "resources/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Comex-India-Forecaster-${version}-Portable.${ext}",
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "Comex-India-Forecaster-${version}-Portable.${ext}"
+    }
+  }
+}
